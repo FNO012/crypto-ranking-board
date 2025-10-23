@@ -5,6 +5,8 @@ const config = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
     '\\.(css|less|scss|sass)$': '<rootDir>/__mocks__/styleMock.js',
+    '^next-auth$': '<rootDir>/__mocks__/next-auth.ts',
+    '^next-auth/react$': '<rootDir>/__mocks__/next-auth-react.ts',
   },
   testMatch: [
     '**/__tests__/**/*.{js,jsx,ts,tsx}',
@@ -17,14 +19,15 @@ const config = {
       }
     }]
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(next-auth)/)',
+  ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   collectCoverageFrom: [
     'crypto-ranking-board.tsx',
     'lib/**/*.{js,jsx,ts,tsx}',
     'hooks/**/*.{js,jsx,ts,tsx}',
-    'components/ui/badge.tsx',
-    'components/ui/button.tsx',
-    'components/ui/card.tsx',
+    'components/**/*.{js,jsx,ts,tsx}',
     'app/**/*.{js,jsx,ts,tsx}',
     '!**/*.d.ts',
     '!**/node_modules/**',
@@ -32,7 +35,12 @@ const config = {
     '!**/coverage/**',
     '!**/jest.config.mjs',
     '!**/jest.setup.js',
-    '!**/*.config.{js,ts,mjs}'
+    '!**/*.config.{js,ts,mjs}',
+    '!**/components/ui/**',
+    '!**/components/theme-provider.tsx',
+    '!**/components/providers/**',
+    '!**/lib/auth.ts',
+    '!**/lib/prisma.ts'
   ],
   testPathIgnorePatterns: [
     '/node_modules/',
