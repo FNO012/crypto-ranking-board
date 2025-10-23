@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Crypto Ranking Board</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #0a0a0f;
+            color: #00ffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Grid Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0) translateX(0); }
+            100% { transform: translateY(50px) translateX(50px); }
+        }
+
+        /* Scanline Effect */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 255, 255, 0.03) 0px,
+                rgba(255, 0, 255, 0.03) 1px,
+                transparent 2px,
+                transparent 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100px); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #ffff00, #00ffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: neonGradient 3s ease-in-out infinite;
+            text-shadow:
+                0 0 10px rgba(0, 255, 255, 0.5),
+                0 0 20px rgba(0, 255, 255, 0.3),
+                0 0 30px rgba(0, 255, 255, 0.2);
+            position: relative;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5));
+        }
+
+        @keyframes neonGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            color: #ff00ff;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Last Update */
+        .last-update {
+            text-align: center;
+            color: #ffff00;
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+            letter-spacing: 0.05em;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: rgba(10, 10, 20, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.5),
+                0 0 40px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .table-container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ffff);
+            background-size: 400% 400%;
+            border-radius: 15px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite;
+            filter: blur(5px);
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            position: relative;
+        }
+
+        thead {
+            background: rgba(0, 255, 255, 0.1);
+            border-bottom: 2px solid #00ffff;
+        }
+
+        th {
+            padding: 15px 10px;
+            text-align: left;
+            text-transform: uppercase;
+            font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+            letter-spacing: 0.1em;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+            font-weight: bold;
+        }
+
+        th.center {
+            text-align: center;
+        }
+
+        th.right {
+            text-align: right;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        tbody tr::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(180deg, #00ffff, #ff00ff);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        tbody tr:hover::before {
+            opacity: 1;
+        }
+
+        td {
+            padding: 20px 10px;
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+        }
+
+        /* Rank */
+        .rank {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            font-weight: bold;
+            color: #ffff00;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+            text-align: center;
+            width: 60px;
+        }
+
+        /* Coin Info */
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .coin-logo {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .coin-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .coin-name {
+            font-weight: bold;
+            font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+            color: #00ffff;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.8);
+        }
+
+        .coin-symbol {
+            font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+            color: #ff00ff;
+            text-shadow: 0 0 5px rgba(255, 0, 255, 0.8);
+        }
+
+        /* Price */
+        .price {
+            font-size: clamp(0.9rem, 1.8vw, 1.2rem);
+            font-weight: bold;
+            color: #ffff00;
+            text-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+        }
+
+        /* Change Badge */
+        .change {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .change.positive {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            box-shadow:
+                0 0 10px rgba(0, 255, 0, 0.5),
+                inset 0 0 10px rgba(0, 255, 0, 0.2);
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+        }
+
+        .change.negative {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+            border: 1px solid #ff0000;
+            box-shadow:
+                0 0 10px rgba(255, 0, 0, 0.5),
+                inset 0 0 10px rgba(255, 0, 0, 0.2);
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.8);
+        }
+
+        /* Market Cap & Volume */
+        .market-cap, .volume {
+            color: #00ffff;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.6);
+            text-align: right;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .volume {
+                display: none;
+            }
+
+            th:last-child {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table-container {
+                padding: 10px;
+                overflow-x: auto;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            .market-cap {
+                display: none;
+            }
+
+            th:nth-last-child(2) {
+                display: none;
+            }
+
+            td {
+                padding: 15px 5px;
+            }
+
+            .coin-info {
+                gap: 10px;
+            }
+
+            .rank {
+                width: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 0.8rem;
+            }
+
+            .coin-logo {
+                font-size: 1.5rem;
+            }
+
+            .change {
+                min-width: 60px;
+                padding: 5px 8px;
+            }
+        }
+
+        /* Loading Animation */
+        @keyframes dataFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        tbody tr {
+            animation: dataFlicker 2s ease-in-out infinite;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0s; }
+        tbody tr:nth-child(2) { animation-delay: 0.2s; }
+        tbody tr:nth-child(3) { animation-delay: 0.4s; }
+        tbody tr:nth-child(4) { animation-delay: 0.6s; }
+        tbody tr:nth-child(5) { animation-delay: 0.8s; }
+        tbody tr:nth-child(6) { animation-delay: 1s; }
+        tbody tr:nth-child(7) { animation-delay: 1.2s; }
+        tbody tr:nth-child(8) { animation-delay: 1.4s; }
+
+        /* Corner Decorations */
+        .corner-decoration {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .corner-decoration::before,
+        .corner-decoration::after {
+            content: '';
+            position: absolute;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .corner-top-left {
+            top: 0;
+            left: 0;
+        }
+
+        .corner-top-left::before {
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 50px;
+        }
+
+        .corner-top-left::after {
+            top: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+        }
+
+        .corner-top-right {
+            top: 0;
+            right: 0;
+        }
+
+        .corner-top-right::before {
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 50px;
+        }
+
+        .corner-top-right::after {
+            top: 0;
+            right: 0;
+            width: 50px;
+            height: 3px;
+        }
+
+        .corner-bottom-left {
+            bottom: 0;
+            left: 0;
+        }
+
+        .corner-bottom-left::before {
+            bottom: 0;
+            left: 0;
+            width: 3px;
+            height: 50px;
+        }
+
+        .corner-bottom-left::after {
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+        }
+
+        .corner-bottom-right {
+            bottom: 0;
+            right: 0;
+        }
+
+        .corner-bottom-right::before {
+            bottom: 0;
+            right: 0;
+            width: 3px;
+            height: 50px;
+        }
+
+        .corner-bottom-right::after {
+            bottom: 0;
+            right: 0;
+            width: 50px;
+            height: 3px;
+        }
+
+        /* Glitch Effect on Hover */
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+            20% {
+                transform: translate(-2px, 2px);
+            }
+            40% {
+                transform: translate(-2px, -2px);
+            }
+            60% {
+                transform: translate(2px, 2px);
+            }
+            80% {
+                transform: translate(2px, -2px);
+            }
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        tbody tr:hover .coin-name {
+            animation: glitch 0.3s ease-in-out;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #ff00ff;
+            font-size: clamp(0.8rem, 1.5vw, 1rem);
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Corner Decorations -->
+    <div class="corner-decoration corner-top-left"></div>
+    <div class="corner-decoration corner-top-right"></div>
+    <div class="corner-decoration corner-bottom-left"></div>
+    <div class="corner-decoration corner-bottom-right"></div>
+
+    <div class="container">
+        <header>
+            <h1>CRYPTO NEXUS</h1>
+            <div class="subtitle">Live Market Rankings</div>
+        </header>
+
+        <div class="last-update" id="lastUpdate">Last Updated: Loading...</div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="center">Rank</th>
+                        <th>Coin</th>
+                        <th class="right">Price</th>
+                        <th class="center">24h Change</th>
+                        <th class="right">Market Cap</th>
+                        <th class="right">Volume (24h)</th>
+                    </tr>
+                </thead>
+                <tbody id="cryptoTable">
+                    <!-- Data will be inserted here by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            SYSTEM ONLINE // CYBERPUNK CRYPTO TERMINAL v2.0
+        </footer>
+    </div>
+
+    <script>
+        // Crypto data
+        const cryptoData = [
+            {
+                rank: 1,
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                logo: '₿',
+                price: 67842.32,
+                change24h: 2.45,
+                marketCap: 1328400000000,
+                volume: 28500000000
+            },
+            {
+                rank: 2,
+                name: 'Ethereum',
+                symbol: 'ETH',
+                logo: 'Ξ',
+                price: 3421.67,
+                change24h: -1.23,
+                marketCap: 411200000000,
+                volume: 15800000000
+            },
+            {
+                rank: 3,
+                name: 'BNB',
+                symbol: 'BNB',
+                logo: '◆',
+                price: 598.45,
+                change24h: 3.78,
+                marketCap: 89500000000,
+                volume: 1450000000
+            },
+            {
+                rank: 4,
+                name: 'Solana',
+                symbol: 'SOL',
+                logo: '◎',
+                price: 156.89,
+                change24h: 5.12,
+                marketCap: 71800000000,
+                volume: 2890000000
+            },
+            {
+                rank: 5,
+                name: 'XRP',
+                symbol: 'XRP',
+                logo: '✕',
+                price: 0.5234,
+                change24h: -0.87,
+                marketCap: 29400000000,
+                volume: 1120000000
+            },
+            {
+                rank: 6,
+                name: 'Cardano',
+                symbol: 'ADA',
+                logo: '₳',
+                price: 0.4567,
+                change24h: 1.95,
+                marketCap: 16100000000,
+                volume: 423000000
+            },
+            {
+                rank: 7,
+                name: 'Tether',
+                symbol: 'USDT',
+                logo: '₮',
+                price: 1.0001,
+                change24h: 0.01,
+                marketCap: 91200000000,
+                volume: 41300000000
+            },
+            {
+                rank: 8,
+                name: 'USD Coin',
+                symbol: 'USDC',
+                logo: '$',
+                price: 0.9999,
+                change24h: -0.01,
+                marketCap: 34800000000,
+                volume: 6780000000
+            }
+        ];
+
+        // Format number with K, M, B, T suffixes
+        function formatNumber(num) {
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return num.toFixed(2);
+        }
+
+        // Format price
+        function formatPrice(price) {
+            if (price >= 1) {
+                return '$' + price.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } else {
+                return '$' + price.toFixed(4);
+            }
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('cryptoTable');
+            tbody.innerHTML = '';
+
+            cryptoData.forEach(coin => {
+                const row = document.createElement('tr');
+
+                const changeClass = coin.change24h >= 0 ? 'positive' : 'negative';
+                const changeSign = coin.change24h >= 0 ? '+' : '';
+
+                row.innerHTML = `
+                    <td class="rank">#${coin.rank}</td>
+                    <td>
+                        <div class="coin-info">
+                            <div class="coin-logo">${coin.logo}</div>
+                            <div class="coin-details">
+                                <div class="coin-name">${coin.name}</div>
+                                <div class="coin-symbol">${coin.symbol}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="price">${formatPrice(coin.price)}</td>
+                    <td style="text-align: center;">
+                        <span class="change ${changeClass}">
+                            ${changeSign}${coin.change24h.toFixed(2)}%
+                        </span>
+                    </td>
+                    <td class="market-cap">$${formatNumber(coin.marketCap)}</td>
+                    <td class="volume">$${formatNumber(coin.volume)}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            const timestamp = now.toLocaleString('en-US', options);
+            document.getElementById('lastUpdate').textContent = `Last Updated: ${timestamp}`;
+        }
+
+        // Simulate data updates
+        function simulateDataUpdate() {
+            cryptoData.forEach(coin => {
+                // Randomly adjust price by -2% to +2%
+                const priceChange = (Math.random() - 0.5) * 0.04;
+                coin.price *= (1 + priceChange);
+
+                // Update 24h change
+                coin.change24h += (Math.random() - 0.5) * 0.5;
+
+                // Update market cap based on price
+                coin.marketCap = coin.price * (coin.marketCap / (coin.price / (1 + priceChange)));
+
+                // Update volume with some randomness
+                coin.volume *= (1 + (Math.random() - 0.5) * 0.1);
+            });
+
+            renderTable();
+            updateTimestamp();
+        }
+
+        // Initialize
+        renderTable();
+        updateTimestamp();
+
+        // Update every 5 seconds for demo purposes
+        setInterval(simulateDataUpdate, 5000);
+
+        // Update timestamp every second
+        setInterval(updateTimestamp, 1000);
+
+        // Add some random neon glow intensity changes
+        setInterval(() => {
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                if (Math.random() > 0.8) {
+                    row.style.filter = 'brightness(1.3)';
+                    setTimeout(() => {
+                        row.style.filter = 'brightness(1)';
+                    }, 200);
+                }
+            });
+        }, 1000);
+    </script>
+</body>
+</html>

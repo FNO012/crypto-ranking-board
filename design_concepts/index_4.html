@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Ranking Board - Card Grid Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .coin-logo {
+            font-size: 3rem;
+            line-height: 1;
+        }
+
+        .coin-details h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #1a202c;
+        }
+
+        .coin-symbol {
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .rank-badge {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .price-section {
+            margin-bottom: 16px;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .change.positive {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .change.negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stats {
+            border-top: 2px solid #f7fafc;
+            padding-top: 16px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        /* Individual card gradient colors */
+        .card:nth-child(1) {
+            --gradient-start: #f7931a;
+            --gradient-end: #ff6b35;
+        }
+
+        .card:nth-child(2) {
+            --gradient-start: #627eea;
+            --gradient-end: #8e44ad;
+        }
+
+        .card:nth-child(3) {
+            --gradient-start: #f3ba2f;
+            --gradient-end: #f39c12;
+        }
+
+        .card:nth-child(4) {
+            --gradient-start: #9945ff;
+            --gradient-end: #14f195;
+        }
+
+        .card:nth-child(5) {
+            --gradient-start: #23292f;
+            --gradient-end: #346aa9;
+        }
+
+        .card:nth-child(6) {
+            --gradient-start: #0033ad;
+            --gradient-end: #3498db;
+        }
+
+        .card:nth-child(7) {
+            --gradient-start: #26a17b;
+            --gradient-end: #50af95;
+        }
+
+        .card:nth-child(8) {
+            --gradient-start: #2775ca;
+            --gradient-end: #5b9bd5;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .coin-logo {
+                font-size: 2.5rem;
+            }
+
+            .coin-details h2 {
+                font-size: 1.1rem;
+            }
+
+            .price {
+                font-size: 1.6rem;
+            }
+
+            .rank-badge {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+
+        /* Animation on load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+        .card:nth-child(7) { animation-delay: 0.7s; }
+        .card:nth-child(8) { animation-delay: 0.8s; }
+
+        /* Pulse animation for positive changes */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .change.positive {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💎 Crypto Ranking Board</h1>
+            <p class="subtitle">Live Market Performance Dashboard</p>
+        </header>
+
+        <div class="grid" id="cryptoGrid">
+            <!-- Cards will be dynamically generated by JavaScript -->
+        </div>
+
+        <footer>
+            <p>Data updates every 60 seconds • Card-Based Grid Design</p>
+        </footer>
+    </div>
+
+    <script>
+        // Cryptocurrency data
+        const cryptoData = [
+            {
+                rank: 1,
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                logo: '₿',
+                price: 67234.56,
+                change24h: 2.45,
+                marketCap: 1318234567890,
+                volume: 28456789012
+            },
+            {
+                rank: 2,
+                name: 'Ethereum',
+                symbol: 'ETH',
+                logo: 'Ξ',
+                price: 3567.89,
+                change24h: 1.23,
+                marketCap: 428567890123,
+                volume: 15234567890
+            },
+            {
+                rank: 3,
+                name: 'BNB',
+                symbol: 'BNB',
+                logo: '🔶',
+                price: 598.34,
+                change24h: -0.87,
+                marketCap: 89234567890,
+                volume: 1234567890
+            },
+            {
+                rank: 4,
+                name: 'Solana',
+                symbol: 'SOL',
+                logo: '◎',
+                price: 142.67,
+                change24h: 5.67,
+                marketCap: 64567890123,
+                volume: 3456789012
+            },
+            {
+                rank: 5,
+                name: 'XRP',
+                symbol: 'XRP',
+                logo: '✕',
+                price: 0.6234,
+                change24h: -1.45,
+                marketCap: 34567890123,
+                volume: 1890123456
+            },
+            {
+                rank: 6,
+                name: 'Cardano',
+                symbol: 'ADA',
+                logo: '₳',
+                price: 0.5678,
+                change24h: 3.21,
+                marketCap: 19876543210,
+                volume: 567890123
+            },
+            {
+                rank: 7,
+                name: 'Tether',
+                symbol: 'USDT',
+                logo: '₮',
+                price: 1.0001,
+                change24h: 0.01,
+                marketCap: 95678901234,
+                volume: 45678901234
+            },
+            {
+                rank: 8,
+                name: 'USD Coin',
+                symbol: 'USDC',
+                logo: '🇺',
+                price: 0.9999,
+                change24h: -0.01,
+                marketCap: 28901234567,
+                volume: 6789012345
+            }
+        ];
+
+        // Format large numbers
+        function formatNumber(num) {
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return num.toFixed(2);
+        }
+
+        // Format price
+        function formatPrice(price) {
+            if (price >= 1) {
+                return '$' + price.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } else {
+                return '$' + price.toFixed(4);
+            }
+        }
+
+        // Create card HTML
+        function createCard(coin) {
+            const changeClass = coin.change24h >= 0 ? 'positive' : 'negative';
+            const changeSymbol = coin.change24h >= 0 ? '▲' : '▼';
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <div class="coin-info">
+                            <div class="coin-logo">${coin.logo}</div>
+                            <div class="coin-details">
+                                <h2>${coin.name}</h2>
+                                <div class="coin-symbol">${coin.symbol}</div>
+                            </div>
+                        </div>
+                        <div class="rank-badge">#${coin.rank}</div>
+                    </div>
+
+                    <div class="price-section">
+                        <div class="price">${formatPrice(coin.price)}</div>
+                        <div class="change ${changeClass}">
+                            ${changeSymbol} ${Math.abs(coin.change24h).toFixed(2)}%
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-row">
+                            <span class="stat-label">Market Cap</span>
+                            <span class="stat-value">$${formatNumber(coin.marketCap)}</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Volume (24h)</span>
+                            <span class="stat-value">$${formatNumber(coin.volume)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render all cards
+        function renderCards() {
+            const grid = document.getElementById('cryptoGrid');
+            grid.innerHTML = cryptoData.map(coin => createCard(coin)).join('');
+        }
+
+        // Simulate price updates
+        function updatePrices() {
+            cryptoData.forEach(coin => {
+                // Random price change between -5% and +5%
+                const changePercent = (Math.random() - 0.5) * 10;
+                coin.price = coin.price * (1 + changePercent / 100);
+
+                // Update 24h change
+                coin.change24h = (Math.random() - 0.5) * 10;
+
+                // Update volume with some randomness
+                coin.volume = coin.volume * (0.95 + Math.random() * 0.1);
+            });
+
+            renderCards();
+        }
+
+        // Initial render
+        renderCards();
+
+        // Update prices every 10 seconds (for demo purposes)
+        setInterval(updatePrices, 10000);
+
+        // Add click event to cards
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.card');
+            if (card) {
+                const coinName = card.querySelector('h2').textContent;
+                console.log(`Clicked on ${coinName}`);
+                // You could add more interactivity here
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm --version:*)",
+      "Read(//Users/eyeson/.claude/**)",
+      "Read(//Users/eyeson/Library/**)",
+      "Bash(node --version:*)",
+      "Bash(npm:*)",
+      "WebFetch(domain:registry.npmjs.org)",
+      "Bash(cat:*)",
+      "Read(//Users/eyeson/.npm/**)",
+      "Bash(npx:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": ["tosspayments-integration-guide", "context7"],
+  "sandbox": {
+    "autoAllowBashIfSandboxed": true,
+    "enabled": true
+  }
+}

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Ranking Board - Minimalist Professional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background-color: #fafafa;
+            color: #1a1a1a;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 32px 40px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #ffffff;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #666666;
+            font-weight: 400;
+            letter-spacing: 0.2px;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #999999;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            background-color: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 12px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        th:hover {
+            background-color: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        th.sortable::after {
+            content: '⇅';
+            position: absolute;
+            right: 8px;
+            opacity: 0.3;
+            font-size: 11px;
+        }
+
+        th.sort-asc::after {
+            content: '↑';
+            opacity: 1;
+            color: #1a1a1a;
+        }
+
+        th.sort-desc::after {
+            content: '↓';
+            opacity: 1;
+            color: #1a1a1a;
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #1a1a1a;
+            font-size: 14px;
+        }
+
+        tr {
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rank {
+            font-weight: 500;
+            color: #999999;
+            font-size: 13px;
+            width: 60px;
+        }
+
+        .coin-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 180px;
+        }
+
+        .coin-logo {
+            width: 32px;
+            height: 32px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #fafafa;
+            flex-shrink: 0;
+        }
+
+        .coin-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .coin-name {
+            font-weight: 500;
+            color: #1a1a1a;
+            font-size: 14px;
+            letter-spacing: -0.2px;
+        }
+
+        .coin-symbol {
+            font-size: 12px;
+            color: #999999;
+            font-weight: 400;
+        }
+
+        .price {
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+            color: #1a1a1a;
+            letter-spacing: -0.3px;
+        }
+
+        .change {
+            font-variant-numeric: tabular-nums;
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 2px;
+            font-size: 13px;
+            display: inline-block;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .change.positive {
+            color: #059669;
+            background-color: #f0fdf4;
+        }
+
+        .change.negative {
+            color: #dc2626;
+            background-color: #fef2f2;
+        }
+
+        .market-cap, .volume {
+            font-variant-numeric: tabular-nums;
+            color: #1a1a1a;
+            font-size: 14px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999999;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1024px) {
+            .volume {
+                display: none;
+            }
+
+            th:nth-child(7) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+
+            .container {
+                border: none;
+                border-radius: 0;
+            }
+
+            header {
+                padding: 24px 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 16px 12px;
+            }
+
+            .market-cap {
+                display: none;
+            }
+
+            th:nth-child(6) {
+                display: none;
+            }
+
+            .coin-info {
+                min-width: 140px;
+            }
+
+            .coin-logo {
+                width: 28px;
+                height: 28px;
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            th {
+                font-size: 11px;
+                padding: 12px 8px;
+            }
+
+            td {
+                padding: 14px 8px;
+                font-size: 13px;
+            }
+
+            .rank {
+                width: 40px;
+                font-size: 12px;
+            }
+
+            .coin-info {
+                gap: 8px;
+                min-width: 120px;
+            }
+
+            .coin-name {
+                font-size: 13px;
+            }
+
+            .price {
+                font-size: 13px;
+            }
+
+            .change {
+                font-size: 12px;
+                padding: 3px 6px;
+                min-width: 60px;
+            }
+        }
+
+        .footer {
+            padding: 20px 40px;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+            background-color: #fafafa;
+        }
+
+        .footer-text {
+            font-size: 11px;
+            color: #999999;
+            letter-spacing: 0.3px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        tbody tr {
+            animation: fadeIn 0.4s ease backwards;
+        }
+
+        tbody tr:nth-child(1) { animation-delay: 0.05s; }
+        tbody tr:nth-child(2) { animation-delay: 0.1s; }
+        tbody tr:nth-child(3) { animation-delay: 0.15s; }
+        tbody tr:nth-child(4) { animation-delay: 0.2s; }
+        tbody tr:nth-child(5) { animation-delay: 0.25s; }
+        tbody tr:nth-child(6) { animation-delay: 0.3s; }
+        tbody tr:nth-child(7) { animation-delay: 0.35s; }
+        tbody tr:nth-child(8) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cryptocurrency Market Overview</h1>
+            <div class="subtitle">Live ranking by market capitalization</div>
+            <div class="timestamp" id="timestamp"></div>
+        </header>
+
+        <div class="table-wrapper">
+            <table id="cryptoTable">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="rank">Rank</th>
+                        <th data-sort="name">Name</th>
+                        <th class="sortable" data-sort="price">Price</th>
+                        <th class="sortable" data-sort="change24h">24h %</th>
+                        <th class="sortable" data-sort="marketCap">Market Cap</th>
+                        <th class="sortable" data-sort="volume">Volume (24h)</th>
+                    </tr>
+                </thead>
+                <tbody id="cryptoTableBody">
+                    <tr>
+                        <td colspan="6" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <div class="footer-text">Data updated every 60 seconds · Prices in USD</div>
+        </div>
+    </div>
+
+    <script>
+        // Mock cryptocurrency data
+        const cryptoData = [
+            {
+                rank: 1,
+                name: 'Bitcoin',
+                symbol: 'BTC',
+                logo: '₿',
+                price: 67842.50,
+                change24h: 2.34,
+                marketCap: 1334567890000,
+                volume: 28945670000
+            },
+            {
+                rank: 2,
+                name: 'Ethereum',
+                symbol: 'ETH',
+                logo: 'Ξ',
+                price: 3456.78,
+                change24h: -1.23,
+                marketCap: 415678900000,
+                volume: 15234560000
+            },
+            {
+                rank: 3,
+                name: 'BNB',
+                symbol: 'BNB',
+                logo: '◆',
+                price: 612.45,
+                change24h: 0.89,
+                marketCap: 89123456000,
+                volume: 1456780000
+            },
+            {
+                rank: 4,
+                name: 'Solana',
+                symbol: 'SOL',
+                logo: '◎',
+                price: 178.92,
+                change24h: 5.67,
+                marketCap: 78234567000,
+                volume: 3456789000
+            },
+            {
+                rank: 5,
+                name: 'XRP',
+                symbol: 'XRP',
+                logo: '✕',
+                price: 0.6234,
+                change24h: -2.45,
+                marketCap: 34567890000,
+                volume: 1234567000
+            },
+            {
+                rank: 6,
+                name: 'Cardano',
+                symbol: 'ADA',
+                logo: '₳',
+                price: 0.5678,
+                change24h: 1.45,
+                marketCap: 19876543000,
+                volume: 567890000
+            },
+            {
+                rank: 7,
+                name: 'Tether',
+                symbol: 'USDT',
+                logo: '₮',
+                price: 1.0001,
+                change24h: 0.01,
+                marketCap: 98765432000,
+                volume: 45678901000
+            },
+            {
+                rank: 8,
+                name: 'USD Coin',
+                symbol: 'USDC',
+                logo: '$',
+                price: 0.9999,
+                change24h: -0.01,
+                marketCap: 32456789000,
+                volume: 6789012000
+            }
+        ];
+
+        // Format number with abbreviations
+        function formatNumber(num) {
+            if (num >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            return num.toFixed(2);
+        }
+
+        // Format price
+        function formatPrice(price) {
+            if (price >= 1000) {
+                return '$' + price.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            } else if (price >= 1) {
+                return '$' + price.toFixed(2);
+            } else {
+                return '$' + price.toFixed(4);
+            }
+        }
+
+        // Format change percentage
+        function formatChange(change) {
+            const sign = change >= 0 ? '+' : '';
+            return sign + change.toFixed(2) + '%';
+        }
+
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            document.getElementById('timestamp').textContent =
+                'Last updated: ' + now.toLocaleString('en-US', options) + ' UTC';
+        }
+
+        // Render table
+        function renderTable(data) {
+            const tbody = document.getElementById('cryptoTableBody');
+            tbody.innerHTML = data.map(coin => `
+                <tr>
+                    <td class="rank">${coin.rank}</td>
+                    <td>
+                        <div class="coin-info">
+                            <div class="coin-logo">${coin.logo}</div>
+                            <div class="coin-details">
+                                <div class="coin-name">${coin.name}</div>
+                                <div class="coin-symbol">${coin.symbol}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="price">${formatPrice(coin.price)}</td>
+                    <td>
+                        <span class="change ${coin.change24h >= 0 ? 'positive' : 'negative'}">
+                            ${formatChange(coin.change24h)}
+                        </span>
+                    </td>
+                    <td class="market-cap">$${formatNumber(coin.marketCap)}</td>
+                    <td class="volume">$${formatNumber(coin.volume)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Sorting functionality
+        let currentSort = { column: 'rank', direction: 'asc' };
+
+        function sortData(column) {
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'asc';
+            }
+
+            const sortedData = [...cryptoData].sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+
+                if (column === 'name') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+
+                if (currentSort.direction === 'asc') {
+                    return aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+                } else {
+                    return aVal < bVal ? 1 : aVal > bVal ? -1 : 0;
+                }
+            });
+
+            renderTable(sortedData);
+            updateSortIndicators();
+        }
+
+        function updateSortIndicators() {
+            document.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+                if (th.dataset.sort === currentSort.column) {
+                    th.classList.add(currentSort.direction === 'asc' ? 'sort-asc' : 'sort-desc');
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTable(cryptoData);
+            updateTimestamp();
+            updateSortIndicators();
+
+            // Add click handlers to sortable columns
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                th.addEventListener('click', function() {
+                    sortData(this.dataset.sort);
+                });
+            });
+
+            // Update timestamp every second
+            setInterval(updateTimestamp, 1000);
+
+            // Simulate data updates every 60 seconds
+            setInterval(() => {
+                // Randomly update prices and changes
+                cryptoData.forEach(coin => {
+                    const priceChange = (Math.random() - 0.5) * 0.02; // ±1% change
+                    coin.price = coin.price * (1 + priceChange);
+                    coin.change24h = coin.change24h + (Math.random() - 0.5) * 0.5;
+                    coin.marketCap = coin.marketCap * (1 + priceChange);
+                    coin.volume = coin.volume * (1 + (Math.random() - 0.5) * 0.05);
+                });
+
+                // Re-render if we're sorted by the default (rank)
+                if (currentSort.column === 'rank' && currentSort.direction === 'asc') {
+                    renderTable(cryptoData);
+                } else {
+                    sortData(currentSort.column);
+                }
+            }, 60000);
+        });
+    </script>
+</body>
+</html>
