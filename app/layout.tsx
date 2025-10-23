@@ -1,6 +1,8 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import './globals.css'
+import { SessionProvider } from '@/components/providers/session-provider'
+import { Toaster } from '@/components/ui/toaster'
 
 export const metadata: Metadata = {
   title: '암호화폐 순위 - 실시간 가격 정보',
@@ -15,7 +17,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        <SessionProvider>
+          {children}
+        </SessionProvider>
+        <Toaster />
+      </body>
     </html>
   )
 }
